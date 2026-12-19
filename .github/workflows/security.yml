@@ -32,7 +32,7 @@ jobs:
       - name: Fail on critical production vulnerabilities
         run: npm audit --omit=dev --audit-level=critical
       - name: Upload production audit report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: npm-audit-prod
