@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+.vercel
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+playwright-report
+test-results
+artifacts
+.lighthouseci
+.env
+.env.*
+!.env.example

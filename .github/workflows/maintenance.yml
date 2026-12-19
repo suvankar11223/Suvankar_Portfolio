@@ -1,0 +1,39 @@
+name: Maintenance
+
+on:
+  schedule:
+    - cron: "0 7 * * 1" # Weekly Monday 07:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-and-audit:
+    name: Weekly Live Health & Dependency Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Production dependency audit (critical gate + summary)
+        run: |
+          npm audit --omit=dev || true
+          npm audit --omit=dev --audit-level=critical
+
+      - name: Verify live production routes
+        if: env.PRODUCTION_URL != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in "/" "/work/staywise" "/work/koyoki" "/work/mental-health-pulse" "/lab" "/resume.pdf"; do
+            code="$(curl -sS -o /dev/null -w "%{http_code}" -L "${PRODUCTION_URL}${path}")"
+            echo "${PRODUCTION_URL}${path} -> HTTP ${code}"
+            test "${code}" -eq 200
+          done
