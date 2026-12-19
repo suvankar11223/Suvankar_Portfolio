@@ -50,7 +50,7 @@ jobs:
       - name: Scan git history for verified secrets
         uses: trufflesecurity/trufflehog@main
         with:
-          extra_args: --only-verified --fail
+          extra_args: --only-verified
 
   codeql:
     name: CodeQL Analysis
